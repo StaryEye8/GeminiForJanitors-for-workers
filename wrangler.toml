@@ -1,0 +1,63 @@
+###########################################################################
+# Wrangler configuration for GeminiForJanitors (Cloudflare Workers edition)
+#
+# Documentation: https://developers.cloudflare.com/workers/wrangler/configuration/
+###########################################################################
+
+name = "gfjproxy"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+
+# --------------------------------------------------------------------------
+# Static assets (logos, guide images, stylesheets, favicon).
+# Anything inside ./public is served directly by Cloudflare without
+# invoking the Worker, exactly like the original /static/ directory.
+# --------------------------------------------------------------------------
+[assets]
+directory = "./public"
+
+# --------------------------------------------------------------------------
+# Non-secret configuration. Change these to make the proxy identify as
+# yours, then run `wrangler deploy` again.
+# --------------------------------------------------------------------------
+[vars]
+GFJPROXY_ADMIN = "Anonymous"
+GFJPROXY_BRANCH = "workers"
+GFJPROXY_VERSION = "2026.11.16-workers"
+GFJPROXY_COOLDOWN = "0"
+GFJPROXY_STATS_DURATION = "24"
+GFJPROXY_BANDWIDTH_WARNING = "2560"
+# Optional: pin the external URL (used by the keyring and OpenRouter headers).
+# Leave empty to derive it from each request instead (recommended on Workers).
+GFJPROXY_EXTERNAL_URL = ""
+# Optional: cap for upstream AI requests, in seconds.
+GFJPROXY_PROCESS_TIMEOUT = "120"
+
+# --------------------------------------------------------------------------
+# Workers KV namespace for user settings, keyring and statistics.
+#
+# Create your own namespace and paste its id below:
+#
+#   npx wrangler kv namespace create KV
+#
+# ...then replace the placeholder id. The proxy falls back to a
+# non-persistent in-memory store when the namespace is missing,
+# which is useful for `wrangler dev` smoke tests only.
+# --------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "KV"
+id = "0000000000000000000000000"
+
+# --------------------------------------------------------------------------
+# Secrets (do NOT put these in [vars], they are plain text):
+#
+#   npx wrangler secret put GFJPROXY_XUID_SECRET
+#   npx wrangler secret put GFJPROXY_GEMINI_CLI_CLIENT_ID
+#   npx wrangler secret put GFJPROXY_GEMINI_CLI_CLIENT_SECRET
+#
+# GFJPROXY_XUID_SECRET: a long random string used to salt the anonymous
+# user IDs. Once set, never change it, or every user will be treated as
+# new (settings, banners and counters are keyed by it).
+#
+# The Gemini CLI OAuth credentials are required only if you use the keyring.
+# --------------------------------------------------------------------------
